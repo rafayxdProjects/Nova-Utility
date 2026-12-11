@@ -10,7 +10,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
 
-public class NovaHackClient implements ClientModInitializer {
+public class NovaUtilityClient implements ClientModInitializer {
 
     private static final int PURPLE = 0xFF9B65FF;
     private static final int PANEL = 0xDD111118;
@@ -22,10 +22,10 @@ public class NovaHackClient implements ClientModInitializer {
         HudElementRegistry.attachElementBefore(
             VanillaHudElements.CHAT,
             Identifier.fromNamespaceAndPath("nova-hack", "main_hud"),
-            NovaHackClient::renderHud
+            NovaUtilityClient::renderHud
         );
 
-        System.out.println("[Nova Hack] Client initialized.");
+        System.out.println("[Nova Hack] Initialized.");
     }
 
     private static void renderHud(
@@ -39,40 +39,22 @@ public class NovaHackClient implements ClientModInitializer {
         int x = 12;
         int y = 12;
 
-        // Main panel
         graphics.fill(x, y, x + 154, y + 48, PANEL);
-
-        // Purple accent
         graphics.fill(x, y, x + 3, y + 48, PURPLE);
 
-        // Branding
         graphics.drawString(
-            mc.font,
-            "NOVA HACK",
-            x + 11,
-            y + 8,
-            PURPLE,
-            false
+            mc.font, "NOVA HACK",
+            x + 11, y + 8, PURPLE, false
         );
 
-        // Profile
         graphics.drawString(
-            mc.font,
-            "DONUT SMP",
-            x + 11,
-            y + 23,
-            WHITE,
-            false
+            mc.font, "DONUT SMP",
+            x + 11, y + 23, WHITE, false
         );
 
-        // FPS
         graphics.drawString(
-            mc.font,
-            "FPS: " + mc.getFps(),
-            x + 91,
-            y + 23,
-            MUTED,
-            false
+            mc.font, "FPS: " + mc.getFps(),
+            x + 91, y + 23, MUTED, false
         );
     }
 }
