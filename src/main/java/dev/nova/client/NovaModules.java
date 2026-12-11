@@ -3,6 +3,14 @@ package dev.nova.client.module;
 
 public abstract class NovaModule {
 
+    public enum Category {
+        COMBAT,
+        MOVEMENT,
+        RENDER,
+        PLAYER,
+        MISC
+    }
+
     private final String name;
     private final String description;
     private final Category category;
@@ -40,22 +48,11 @@ public abstract class NovaModule {
 
         this.enabled = enabled;
 
-        if (enabled) {
-            onEnable();
-        } else {
-            onDisable();
-        }
+        if (enabled) onEnable();
+        else onDisable();
     }
 
     public void onEnable() {}
 
     public void onDisable() {}
-
-    public enum Category {
-        COMBAT,
-        MOVEMENT,
-        RENDER,
-        PLAYER,
-        MISC
-    }
 }
