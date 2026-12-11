@@ -1,48 +1,61 @@
-package dev.nova.client;
 
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.Map;
+package dev.nova.client.module;
 
-/**
- * Small first-pass module registry. The HUD is the first real module;
- * later modules can register their settings and activation logic here.
- */
-public final class NovaModules {
-    private static final Map<String, ModuleState> MODULES = new LinkedHashMap<>();
+public abstract class NovaModule {
 
-    private NovaModules() {}
+    private final String name;
+    private final String description;
+    private final Category category;
 
-    public static void registerDefaults() {
-        register("HUD", true);
-        register("Coordinates", true);
-        register("FPS", true);
-        register("Crystal ESP", false);
-        register("Storage ESP", false);
+    private boolean enabled;
+
+    public NovaModule(String name, String description, Category category) {
+        this.name = name;
+        this.description = description;
+        this.category = category;
     }
 
-    public static void register(String name, boolean enabled) {
-        MODULES.putIfAbsent(name, new ModuleState(enabled));
+    public String getName() {
+        return name;
     }
 
-    public static boolean isEnabled(String name) {
-        ModuleState state = MODULES.get(name);
-        return state != null && state.enabled;
+    public String getDescription() {
+        return description;
     }
 
-    public static void setEnabled(String name, boolean enabled) {
-        ModuleState state = MODULES.get(name);
-        if (state != null) state.enabled = enabled;
+    public Category getCategory() {
+        return category;
     }
 
-    public static Map<String, Boolean> snapshot() {
-        Map<String, Boolean> result = new LinkedHashMap<>();
-        MODULES.forEach((name, state) -> result.put(name, state.enabled));
-        return Collections.unmodifiableMap(result);
+    public boolean isEnabled() {
+        return enabled;
     }
 
-    private static final class ModuleState {
-        private boolean enabled;
-        private ModuleState(boolean enabled) { this.enabled = enabled; }
+    public void toggle() {
+        setEnabled(!enabled);
+    }
+
+    public void setEnabled(boolean enabled) {
+        if (this.enabled == enabled) return;
+
+        this.enabled = enabled;
+
+        if (enabled) {
+            onEnable();
+        } else {
+            onDisable();
+        }
+    }
+
+    public void onEnable() {}
+
+    public void onDisable() {}
+
+    public enum Category {
+        COMBAT,
+        MOVEMENT,
+        RENDER,
+        PLAYER,
+        MISC
     }
 }
