@@ -12,18 +12,10 @@ base {
 }
 
 repositories {
-    mavenCentral()
-}
-
-loom {
-    splitEnvironmentSourceSets()
-
-    mods {
-        "nova-hack" {
-            sourceSet sourceSets.main
-            sourceSet sourceSets.client
-        }
+    maven {
+        url = "https://maven.fabricmc.net/"
     }
+    mavenCentral()
 }
 
 dependencies {
