@@ -1,0 +1,62 @@
+package dev.nova.client;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public final class NovaModules {
+
+    private static final List<NovaModule> MODULES = new ArrayList<>();
+
+    static {
+        add("Crystal ESP", "Highlights nearby crystals", NovaModule.Category.RENDER);
+        add("Storage ESP", "Highlights nearby storage", NovaModule.Category.RENDER);
+        add("Player ESP", "Highlights nearby players", NovaModule.Category.RENDER);
+        add("Fullbright", "Improves visibility", NovaModule.Category.RENDER);
+
+        add("Auto Sprint", "Automatically sprints", NovaModule.Category.MOVEMENT);
+        add("Toggle Sneak", "Toggles sneak", NovaModule.Category.MOVEMENT);
+
+        add("Totem Counter", "Displays totem count", NovaModule.Category.COMBAT);
+        add("Armor HUD", "Displays armor status", NovaModule.Category.COMBAT);
+
+        add("Coordinates", "Displays coordinates", NovaModule.Category.PLAYER);
+        add("FPS Counter", "Displays FPS", NovaModule.Category.PLAYER);
+    }
+
+    private NovaModules() {}
+
+    private static void add(String name, String description, NovaModule.Category category) {
+        MODULES.add(new NovaModule(name, description, category) {});
+    }
+
+    public static List<NovaModule> getModules() {
+        return List.copyOf(MODULES);
+    }
+
+    public static Map<String, Boolean> snapshot() {
+        Map<String, Boolean> result = new LinkedHashMap<>();
+
+        for (NovaModule module : MODULES) {
+            result.put(module.getName(), module.isEnabled());
+        }
+
+        return result;
+    }
+
+    public static boolean isEnabled(String name) {
+        return find(name).isEnabled();
+    }
+
+    public static void setEnabled(String name, boolean enabled) {
+        find(name).setEnabled(enabled);
+    }
+
+    private static NovaModule find(String name) {
+        return MODULES.stream()
+            .filter(module -> module.getName().equals(name))
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("Unknown module: " + name));
+    }
+}
