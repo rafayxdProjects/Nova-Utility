@@ -1,3 +1,4 @@
+
 package dev.nova.client;
 
 import java.util.ArrayList;
@@ -33,6 +34,12 @@ public final class NovaModules {
 
     public static List<NovaModule> getModules() {
         return List.copyOf(MODULES);
+    }
+
+    public static List<NovaModule> getModulesByCategory(NovaModule.Category category) {
+        return MODULES.stream()
+            .filter(module -> module.getCategory() == category)
+            .toList();
     }
 
     public static Map<String, Boolean> snapshot() {
