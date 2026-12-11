@@ -5,13 +5,11 @@
   "version": "${version}",
   "name": "Nova Hack",
   "description": "A premium DonutSMP focused Minecraft client.",
-  "authors": [
-    "RafayXD"
-  ],
+  "authors": ["RafayXD"],
   "environment": "client",
   "entrypoints": {
     "client": [
-      "dev.nova.client.NovaHackClient"
+      "dev.nova.client.NovaUtilityClient"
     ]
   },
   "depends": {
