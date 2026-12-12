@@ -13,7 +13,7 @@ public final class NovaModules {
     static {
         // RENDER
         add("Crystal ESP", "Highlights nearby crystals", NovaModule.Category.RENDER);
-        add("Storage ESP", "Highlights nearby storage", NovaModule.Category.RENDER);
+        MODULES.add(new StorageESPModule());
         add("Player ESP", "Highlights nearby players", NovaModule.Category.RENDER);
         MODULES.add(new FullbrightModule());
 
