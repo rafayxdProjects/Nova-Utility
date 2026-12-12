@@ -1,6 +1,7 @@
 
 package dev.nova.client;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 
 public class AutoSprintModule extends NovaModule {
@@ -15,19 +16,16 @@ public class AutoSprintModule extends NovaModule {
 
     @Override
     protected void onEnable() {
-        Minecraft mc = Minecraft.getInstance();
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (!isEnabled()) return;
 
-        if (mc.player != null) {
-            mc.player.setSprinting(true);
-        }
-    }
+            if (client.player == null || client.level == null) return;
 
-    @Override
-    protected void onDisable() {
-        Minecraft mc = Minecraft.getInstance();
-
-        if (mc.player != null) {
-            mc.player.setSprinting(false);
-        }
+            if (client.player.input.hasForwardImpulse()
+                    && !client.player.isUsingItem()
+                    && !client.player.isCrouching()) {
+                client.player.setSprinting(true);
+            }
+        });
     }
 }
