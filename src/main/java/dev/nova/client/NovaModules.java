@@ -18,7 +18,7 @@ public final class NovaModules {
         MODULES.add(new FullbrightModule());
 
         // MOVEMENT
-        add("Auto Sprint", "Automatically sprints", NovaModule.Category.MOVEMENT);
+        MODULES.add(new AutoSprintModule());
         add("Toggle Sneak", "Toggles sneak", NovaModule.Category.MOVEMENT);
 
         // COMBAT
@@ -32,11 +32,7 @@ public final class NovaModules {
 
     private NovaModules() {}
 
-    private static void add(
-            String name,
-            String description,
-            NovaModule.Category category
-    ) {
+    private static void add(String name, String description, NovaModule.Category category) {
         MODULES.add(new NovaModule(name, description, category) {});
     }
 
@@ -44,9 +40,7 @@ public final class NovaModules {
         return List.copyOf(MODULES);
     }
 
-    public static List<NovaModule> getModulesByCategory(
-            NovaModule.Category category
-    ) {
+    public static List<NovaModule> getModulesByCategory(NovaModule.Category category) {
         return MODULES.stream()
                 .filter(module -> module.getCategory() == category)
                 .toList();
@@ -54,11 +48,9 @@ public final class NovaModules {
 
     public static Map<String, Boolean> snapshot() {
         Map<String, Boolean> result = new LinkedHashMap<>();
-
         for (NovaModule module : MODULES) {
             result.put(module.getName(), module.isEnabled());
         }
-
         return result;
     }
 
@@ -74,8 +66,6 @@ public final class NovaModules {
         return MODULES.stream()
                 .filter(module -> module.getName().equals(name))
                 .findFirst()
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Unknown module: " + name)
-                );
+                .orElseThrow(() -> new IllegalArgumentException("Unknown module: " + name));
     }
 }
