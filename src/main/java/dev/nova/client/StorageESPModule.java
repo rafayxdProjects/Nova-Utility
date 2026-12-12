@@ -1,5 +1,4 @@
 
-
 package dev.nova.client;
 
 import java.util.ArrayList;
@@ -59,24 +58,16 @@ public class StorageESPModule extends NovaModule {
     private static final Vector4f COLOR =
         new Vector4f(1f, 1f, 1f, 1f);
 
-    private static final Vector3f OFFSET =
-        new Vector3f();
-
-    private static final Matrix4f TEXTURE_MATRIX =
-        new Matrix4f();
+    private static final Vector3f OFFSET = new Vector3f();
+    private static final Matrix4f TEXTURE_MATRIX = new Matrix4f();
 
     private final List<BlockPos> chests = new ArrayList<>();
 
     private MappableRingBuffer vertexBuffer;
-
     private int scanTicks;
 
     public StorageESPModule() {
-        super(
-            "Storage ESP",
-            "Highlights chests through walls",
-            Category.RENDER
-        );
+        super("Storage ESP", "Highlights chests through walls", Category.RENDER);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (!isEnabled() || client.level == null || client.player == null) {
@@ -98,21 +89,15 @@ public class StorageESPModule extends NovaModule {
 
         BlockPos center = mc.player.blockPosition();
 
-        int horizontalRange = 16;
-        int verticalRange = 8;
-
-        for (int x = -horizontalRange; x <= horizontalRange; x++) {
-            for (int y = -verticalRange; y <= verticalRange; y++) {
-                for (int z = -horizontalRange; z <= horizontalRange; z++) {
-
+        for (int x = -16; x <= 16; x++) {
+            for (int y = -8; y <= 8; y++) {
+                for (int z = -16; z <= 16; z++) {
                     BlockPos pos = center.offset(x, y, z);
-
                     var state = mc.level.getBlockState(pos);
 
                     if (state.is(Blocks.CHEST)
                             || state.is(Blocks.TRAPPED_CHEST)
                             || state.is(Blocks.ENDER_CHEST)) {
-
                         chests.add(pos.immutable());
                     }
                 }
@@ -124,11 +109,9 @@ public class StorageESPModule extends NovaModule {
         if (!isEnabled() || chests.isEmpty()) return;
 
         Minecraft mc = Minecraft.getInstance();
-
         if (mc.level == null || mc.player == null) return;
 
         PoseStack matrices = context.matrices();
-
         Vec3 camera = context.worldState().cameraRenderState.pos;
 
         matrices.pushPose();
@@ -140,95 +123,181 @@ public class StorageESPModule extends NovaModule {
             PIPELINE.getVertexFormat()
         );
 
+        Matrix4fc matrix = matrices.last().pose();
+
         for (BlockPos pos : chests) {
-            addBox(
-                matrices.last().pose(),
-                buffer,
-                pos.getX(),
-                pos.getY(),
-                pos.getZ()
+            float x = pos.getX();
+            float y = pos.getY();
+            float z = pos.getZ();
+
+            // Subtle yellow fill
+            addCuboid(
+                buffer, matrix,
+                x, y, z,
+                x + 1, y + 1, z + 1,
+                1f, 0.85f, 0.05f, 0.18f
             );
+
+            // Bright yellow outline
+            addOutline(buffer, matrix, x, y, z);
         }
 
         matrices.popPose();
 
         MeshData mesh = buffer.build();
-
         if (mesh == null) return;
 
         draw(mesh, mc);
     }
 
-    private void addBox(
-        Matrix4fc matrix,
+    private void addOutline(
         BufferBuilder buffer,
-        double x,
-        double y,
-        double z
+        Matrix4fc matrix,
+        float x,
+        float y,
+        float z
     ) {
-        float minX = (float) x;
-        float minY = (float) y;
-        float minZ = (float) z;
-
-        float maxX = minX + 1f;
-        float maxY = minY + 1f;
-        float maxZ = minZ + 1f;
-
+        float t = 0.035f;
         float r = 1f;
-        float g = 0.85f;
+        float g = 0.9f;
         float b = 0.05f;
-        float a = 0.22f;
 
+        // Four vertical edges
+        addCuboid(buffer, matrix,
+            x - t / 2, y, z - t / 2,
+            x + t / 2, y + 1, z + t / 2,
+            r, g, b, 1f);
+
+        addCuboid(buffer, matrix,
+            x + 1 - t / 2, y, z - t / 2,
+            x + 1 + t / 2, y + 1, z + t / 2,
+            r, g, b, 1f);
+
+        addCuboid(buffer, matrix,
+            x - t / 2, y, z + 1 - t / 2,
+            x + t / 2, y + 1, z + 1 + t / 2,
+            r, g, b, 1f);
+
+        addCuboid(buffer, matrix,
+            x + 1 - t / 2, y, z + 1 - t / 2,
+            x + 1 + t / 2, y + 1, z + 1 + t / 2,
+            r, g, b, 1f);
+
+        // Top edges
+        addCuboid(buffer, matrix,
+            x, y + 1 - t / 2, z - t / 2,
+            x + 1, y + 1 + t / 2, z + t / 2,
+            r, g, b, 1f);
+
+        addCuboid(buffer, matrix,
+            x, y + 1 - t / 2, z + 1 - t / 2,
+            x + 1, y + 1 + t / 2, z + 1 + t / 2,
+            r, g, b, 1f);
+
+        addCuboid(buffer, matrix,
+            x - t / 2, y + 1 - t / 2, z,
+            x + t / 2, y + 1 + t / 2, z + 1,
+            r, g, b, 1f);
+
+        addCuboid(buffer, matrix,
+            x + 1 - t / 2, y + 1 - t / 2, z,
+            x + 1 + t / 2, y + 1 + t / 2, z + 1,
+            r, g, b, 1f);
+
+        // Bottom edges
+        addCuboid(buffer, matrix,
+            x, y - t / 2, z - t / 2,
+            x + 1, y + t / 2, z + t / 2,
+            r, g, b, 1f);
+
+        addCuboid(buffer, matrix,
+            x, y - t / 2, z + 1 - t / 2,
+            x + 1, y + t / 2, z + 1 + t / 2,
+            r, g, b, 1f);
+
+        addCuboid(buffer, matrix,
+            x - t / 2, y - t / 2, z,
+            x + t / 2, y + t / 2, z + 1,
+            r, g, b, 1f);
+
+        addCuboid(buffer, matrix,
+            x + 1 - t / 2, y - t / 2, z,
+            x + 1 + t / 2, y + t / 2, z + 1,
+            r, g, b, 1f);
+    }
+
+    private void addCuboid(
+        BufferBuilder buffer,
+        Matrix4fc matrix,
+        float minX, float minY, float minZ,
+        float maxX, float maxY, float maxZ,
+        float r, float g, float b, float a
+    ) {
         // Front
-        vertex(buffer, matrix, minX, minY, maxZ, r, g, b, a);
-        vertex(buffer, matrix, maxX, minY, maxZ, r, g, b, a);
-        vertex(buffer, matrix, maxX, maxY, maxZ, r, g, b, a);
-        vertex(buffer, matrix, minX, maxY, maxZ, r, g, b, a);
+        quad(buffer, matrix,
+            minX, minY, maxZ,
+            maxX, minY, maxZ,
+            maxX, maxY, maxZ,
+            minX, maxY, maxZ, r, g, b, a);
 
         // Back
-        vertex(buffer, matrix, maxX, minY, minZ, r, g, b, a);
-        vertex(buffer, matrix, minX, minY, minZ, r, g, b, a);
-        vertex(buffer, matrix, minX, maxY, minZ, r, g, b, a);
-        vertex(buffer, matrix, maxX, maxY, minZ, r, g, b, a);
+        quad(buffer, matrix,
+            maxX, minY, minZ,
+            minX, minY, minZ,
+            minX, maxY, minZ,
+            maxX, maxY, minZ, r, g, b, a);
 
         // Left
-        vertex(buffer, matrix, minX, minY, minZ, r, g, b, a);
-        vertex(buffer, matrix, minX, minY, maxZ, r, g, b, a);
-        vertex(buffer, matrix, minX, maxY, maxZ, r, g, b, a);
-        vertex(buffer, matrix, minX, maxY, minZ, r, g, b, a);
+        quad(buffer, matrix,
+            minX, minY, minZ,
+            minX, minY, maxZ,
+            minX, maxY, maxZ,
+            minX, maxY, minZ, r, g, b, a);
 
         // Right
-        vertex(buffer, matrix, maxX, minY, maxZ, r, g, b, a);
-        vertex(buffer, matrix, maxX, minY, minZ, r, g, b, a);
-        vertex(buffer, matrix, maxX, maxY, minZ, r, g, b, a);
-        vertex(buffer, matrix, maxX, maxY, maxZ, r, g, b, a);
+        quad(buffer, matrix,
+            maxX, minY, maxZ,
+            maxX, minY, minZ,
+            maxX, maxY, minZ,
+            maxX, maxY, maxZ, r, g, b, a);
 
         // Top
-        vertex(buffer, matrix, minX, maxY, maxZ, r, g, b, a);
-        vertex(buffer, matrix, maxX, maxY, maxZ, r, g, b, a);
-        vertex(buffer, matrix, maxX, maxY, minZ, r, g, b, a);
-        vertex(buffer, matrix, minX, maxY, minZ, r, g, b, a);
+        quad(buffer, matrix,
+            minX, maxY, maxZ,
+            maxX, maxY, maxZ,
+            maxX, maxY, minZ,
+            minX, maxY, minZ, r, g, b, a);
 
         // Bottom
-        vertex(buffer, matrix, minX, minY, minZ, r, g, b, a);
-        vertex(buffer, matrix, maxX, minY, minZ, r, g, b, a);
-        vertex(buffer, matrix, maxX, minY, maxZ, r, g, b, a);
-        vertex(buffer, matrix, minX, minY, maxZ, r, g, b, a);
+        quad(buffer, matrix,
+            minX, minY, minZ,
+            maxX, minY, minZ,
+            maxX, minY, maxZ,
+            minX, minY, maxZ, r, g, b, a);
+    }
+
+    private void quad(
+        BufferBuilder buffer,
+        Matrix4fc matrix,
+        float x1, float y1, float z1,
+        float x2, float y2, float z2,
+        float x3, float y3, float z3,
+        float x4, float y4, float z4,
+        float r, float g, float b, float a
+    ) {
+        vertex(buffer, matrix, x1, y1, z1, r, g, b, a);
+        vertex(buffer, matrix, x2, y2, z2, r, g, b, a);
+        vertex(buffer, matrix, x3, y3, z3, r, g, b, a);
+        vertex(buffer, matrix, x4, y4, z4, r, g, b, a);
     }
 
     private void vertex(
         BufferBuilder buffer,
         Matrix4fc matrix,
-        float x,
-        float y,
-        float z,
-        float r,
-        float g,
-        float b,
-        float a
+        float x, float y, float z,
+        float r, float g, float b, float a
     ) {
-        buffer.addVertex(matrix, x, y, z)
-            .setColor(r, g, b, a);
+        buffer.addVertex(matrix, x, y, z).setColor(r, g, b, a);
     }
 
     private void draw(MeshData mesh, Minecraft mc) {
@@ -257,10 +326,7 @@ public class StorageESPModule extends NovaModule {
             false,
             true
         )) {
-            MemoryUtil.memCopy(
-                mesh.vertexBuffer(),
-                mapped.data()
-            );
+            MemoryUtil.memCopy(mesh.vertexBuffer(), mapped.data());
         }
 
         GpuBuffer vertices = vertexBuffer.currentBuffer();
@@ -294,23 +360,12 @@ public class StorageESPModule extends NovaModule {
             )) {
 
             pass.setPipeline(PIPELINE);
-
             RenderSystem.bindDefaultUniforms(pass);
-
             pass.setUniform("DynamicTransforms", transforms);
-
             pass.setVertexBuffer(0, vertices);
-            pass.setIndexBuffer(
-                indices,
-                state.indexType()
-            );
+            pass.setIndexBuffer(indices, state.indexType());
 
-            pass.drawIndexed(
-                0,
-                0,
-                state.indexCount(),
-                1
-            );
+            pass.drawIndexed(0, 0, state.indexCount(), 1);
         }
 
         mesh.close();
@@ -321,5 +376,4 @@ public class StorageESPModule extends NovaModule {
     protected void onDisable() {
         chests.clear();
     }
-  }
-  
+}
