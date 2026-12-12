@@ -11,24 +11,32 @@ public final class NovaModules {
     private static final List<NovaModule> MODULES = new ArrayList<>();
 
     static {
+        // RENDER
         add("Crystal ESP", "Highlights nearby crystals", NovaModule.Category.RENDER);
         add("Storage ESP", "Highlights nearby storage", NovaModule.Category.RENDER);
         add("Player ESP", "Highlights nearby players", NovaModule.Category.RENDER);
-        add("Fullbright", "Improves visibility", NovaModule.Category.RENDER);
+        MODULES.add(new FullbrightModule());
 
+        // MOVEMENT
         add("Auto Sprint", "Automatically sprints", NovaModule.Category.MOVEMENT);
         add("Toggle Sneak", "Toggles sneak", NovaModule.Category.MOVEMENT);
 
+        // COMBAT
         add("Totem Counter", "Displays totem count", NovaModule.Category.COMBAT);
         add("Armor HUD", "Displays armor status", NovaModule.Category.COMBAT);
 
+        // PLAYER
         add("Coordinates", "Displays coordinates", NovaModule.Category.PLAYER);
         add("FPS Counter", "Displays FPS", NovaModule.Category.PLAYER);
     }
 
     private NovaModules() {}
 
-    private static void add(String name, String description, NovaModule.Category category) {
+    private static void add(
+            String name,
+            String description,
+            NovaModule.Category category
+    ) {
         MODULES.add(new NovaModule(name, description, category) {});
     }
 
@@ -36,10 +44,12 @@ public final class NovaModules {
         return List.copyOf(MODULES);
     }
 
-    public static List<NovaModule> getModulesByCategory(NovaModule.Category category) {
+    public static List<NovaModule> getModulesByCategory(
+            NovaModule.Category category
+    ) {
         return MODULES.stream()
-            .filter(module -> module.getCategory() == category)
-            .toList();
+                .filter(module -> module.getCategory() == category)
+                .toList();
     }
 
     public static Map<String, Boolean> snapshot() {
@@ -62,8 +72,10 @@ public final class NovaModules {
 
     private static NovaModule find(String name) {
         return MODULES.stream()
-            .filter(module -> module.getName().equals(name))
-            .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException("Unknown module: " + name));
+                .filter(module -> module.getName().equals(name))
+                .findFirst()
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Unknown module: " + name)
+                );
     }
 }
