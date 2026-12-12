@@ -14,16 +14,21 @@ import org.lwjgl.glfw.GLFW;
 
 public class NovaClickGuiScreen extends Screen {
 
-    private static final int PURPLE = 0xFF9B65FF;
-    private static final int PANEL = 0xF014141D;
-    private static final int CARD = 0xFF20202C;
+    private static final int PURPLE = 0xFFB58AFF;
+    private static final int GLASS = 0xB812121C;
+    private static final int SIDEBAR = 0xA8101019;
+    private static final int CARD = 0xA51B1B28;
+    private static final int CARD_HOVER = 0xC02B2639;
+    private static final int BORDER = 0x45FFFFFF;
     private static final int MUTED = 0xFF9999AA;
     private static final int WHITE = 0xFFFFFFFF;
 
     private NovaModule.Category selectedCategory =
         NovaModule.Category.COMBAT;
 
-    private int panelX, panelY;
+    private int panelX;
+    private int panelY;
+
     private final int panelWidth = 520;
     private final int panelHeight = 320;
 
@@ -38,6 +43,18 @@ public class NovaClickGuiScreen extends Screen {
     protected void init() {
         panelX = (width - panelWidth) / 2;
         panelY = (height - panelHeight) / 2;
+    }
+
+    private void drawGlassPanel(
+        GuiGraphics g, int x, int y, int w, int h, int color
+    ) {
+        g.fill(x, y, x + w, y + h, color);
+
+        // Subtle glass border
+        g.fill(x, y, x + w, y + 1, BORDER);
+        g.fill(x, y, x + 1, y + h, BORDER);
+        g.fill(x + w - 1, y, x + w, y + h, BORDER);
+        g.fill(x, y + h - 1, x + w, y + h, BORDER);
     }
 
     private List<NovaModule> getFilteredModules() {
@@ -62,33 +79,51 @@ public class NovaClickGuiScreen extends Screen {
         int mouseY,
         float partialTick
     ) {
-        g.fill(0, 0, width, height, 0x99000000);
+        // Darken gameplay behind GUI
+        g.fill(0, 0, width, height, 0x55000000);
 
         int left = panelX;
         int top = panelY;
 
-        g.fill(left, top, left + panelWidth,
-            top + panelHeight, PANEL);
+        // Main glass window
+        drawGlassPanel(
+            g, left, top,
+            panelWidth, panelHeight, GLASS
+        );
 
-        g.fill(left, top, left + panelWidth,
-            top + 3, PURPLE);
+        // Purple top accent
+        g.fill(
+            left + 1, top + 1,
+            left + panelWidth - 1, top + 3,
+            PURPLE
+        );
 
-        g.drawString(font, "NOVA HACK",
-            left + 20, top + 17, PURPLE);
+        // Header
+        g.drawString(
+            font, "NOVA HACK",
+            left + 20, top + 17, PURPLE
+        );
 
-        g.drawString(font, "DONUT SMP CLIENT",
-            left + 112, top + 18, MUTED);
+        g.drawString(
+            font, "DONUT SMP CLIENT",
+            left + 112, top + 18, MUTED
+        );
 
-        g.drawString(font, "v1.0",
-            left + panelWidth - 43, top + 18, MUTED);
+        g.drawString(
+            font, "v1.0",
+            left + panelWidth - 43, top + 18, MUTED
+        );
 
-        // Sidebar
-        g.fill(left + 1, top + 42,
-            left + 135, top + panelHeight - 1,
-            0xFF191922);
+        // Sidebar glass
+        drawGlassPanel(
+            g, left + 1, top + 42,
+            134, panelHeight - 43, SIDEBAR
+        );
 
-        g.drawString(font, "CATEGORIES",
-            left + 15, top + 57, MUTED);
+        g.drawString(
+            font, "CATEGORIES",
+            left + 15, top + 57, MUTED
+        );
 
         NovaModule.Category[] categories =
             NovaModule.Category.values();
@@ -109,49 +144,66 @@ public class NovaClickGuiScreen extends Screen {
                 mouseY <= y + 21;
 
             if (selected || hovered) {
-                g.fill(left + 9, y - 5,
+                g.fill(
+                    left + 9, y - 5,
                     left + 126, y + 21,
-                    selected ? 0xFF30263F : CARD);
+                    selected ? 0x8A8B55B5 : 0x554B4B65
+                );
             }
 
             if (selected) {
-                g.fill(left + 9, y - 5,
-                    left + 12, y + 21, PURPLE);
+                g.fill(
+                    left + 9, y - 5,
+                    left + 12, y + 21,
+                    PURPLE
+                );
             }
 
-            g.drawString(font, category.name(),
+            g.drawString(
+                font, category.name(),
                 left + 20, y + 3,
-                selected ? PURPLE : WHITE);
+                selected ? PURPLE : WHITE
+            );
         }
 
-        // Search bar
+        // Search glass
         int searchX = left + 150;
         int searchY = top + 38;
 
-        g.fill(searchX, searchY,
-            searchX + 350, searchY + 24, CARD);
+        drawGlassPanel(
+            g, searchX, searchY,
+            350, 24, 0xB509090F
+        );
 
-        g.drawString(font,
+        g.drawString(
+            font,
             searchQuery.isEmpty()
                 ? "Search modules..."
                 : searchQuery,
             searchX + 10, searchY + 8,
-            searchQuery.isEmpty() ? MUTED : WHITE);
+            searchQuery.isEmpty() ? MUTED : WHITE
+        );
 
         if (searching) {
-            g.fill(searchX + 338, searchY + 7,
-                searchX + 340, searchY + 17, PURPLE);
+            g.fill(
+                searchX + 338, searchY + 7,
+                searchX + 340, searchY + 17,
+                PURPLE
+            );
         }
 
         // Module heading
-        g.drawString(font,
-            selectedCategory.name() + " MODULES",
-            left + 155, top + 75, WHITE);
+        g.drawString(
+            font, selectedCategory.name() + " MODULES",
+            left + 155, top + 75, WHITE
+        );
 
-        g.drawString(font, "Click a module to toggle it",
-            left + 155, top + 88, MUTED);
+        g.drawString(
+            font, "Manage your modules",
+            left + 155, top + 88, MUTED
+        );
 
-        // Modules
+        // Module cards
         List<NovaModule> modules = getFilteredModules();
 
         for (int i = 0; i < modules.size(); i++) {
@@ -165,33 +217,49 @@ public class NovaClickGuiScreen extends Screen {
                 mouseX >= x && mouseX <= x + 165 &&
                 mouseY >= y && mouseY <= y + 54;
 
-            g.fill(x, y, x + 165, y + 54,
-                hovered ? 0xFF292938 : CARD);
+            drawGlassPanel(
+                g, x, y, 165, 54,
+                hovered ? CARD_HOVER : CARD
+            );
 
-            g.drawString(font, module.getName(),
-                x + 10, y + 10, WHITE);
+            g.drawString(
+                font, module.getName(),
+                x + 10, y + 10, WHITE
+            );
 
-            g.drawString(font, module.getDescription(),
-                x + 10, y + 25, MUTED);
+            g.drawString(
+                font, module.getDescription(),
+                x + 10, y + 25, MUTED
+            );
 
-            g.fill(x + 10, y + 42,
+            // Toggle indicator
+            boolean enabled = module.isEnabled();
+
+            g.fill(
+                x + 10, y + 42,
                 x + 45, y + 46,
-                module.isEnabled() ? PURPLE : 0xFF555566);
+                enabled ? PURPLE : 0xFF555566
+            );
 
-            g.drawString(font,
-                module.isEnabled() ? "ON" : "OFF",
+            g.drawString(
+                font, enabled ? "ON" : "OFF",
                 x + 125, y + 10,
-                module.isEnabled() ? PURPLE : MUTED);
+                enabled ? PURPLE : MUTED
+            );
         }
 
         if (modules.isEmpty()) {
-            g.drawString(font, "No modules found",
-                left + 155, top + 125, MUTED);
+            g.drawString(
+                font, "No modules found",
+                left + 155, top + 125, MUTED
+            );
         }
 
-        g.drawString(font,
-            "RIGHT SHIFT / ESC  |  CLOSE",
-            left + 155, top + 302, MUTED);
+        // Footer
+        g.drawString(
+            font, "RIGHT SHIFT / ESC  |  CLOSE",
+            left + 155, top + 302, MUTED
+        );
 
         super.render(g, mouseX, mouseY, partialTick);
     }
