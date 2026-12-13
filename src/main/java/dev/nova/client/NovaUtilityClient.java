@@ -44,7 +44,13 @@ public class NovaUtilityClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGuiKey.consumeClick()) {
-                client.setScreen(new NovaClickGuiScreen());
+                if (client.player == null) return;
+
+                if (client.screen instanceof NovaClickGuiScreen) {
+                    client.setScreen(null);
+                } else if (client.screen == null) {
+                    client.setScreen(new NovaClickGuiScreen());
+                }
             }
         });
 
