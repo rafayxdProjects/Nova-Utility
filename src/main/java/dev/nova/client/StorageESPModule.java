@@ -29,9 +29,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.Vec3;
 
-import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -59,7 +57,8 @@ public class StorageESPModule extends NovaModule {
         new Vector4f(1f, 1f, 1f, 1f);
 
     private static final Vector3f OFFSET = new Vector3f();
-    private static final Matrix4f TEXTURE_MATRIX = new Matrix4f();
+    private static final org.joml.Matrix4f TEXTURE_MATRIX =
+        new org.joml.Matrix4f();
 
     private final List<BlockPos> chests = new ArrayList<>();
 
@@ -112,10 +111,8 @@ public class StorageESPModule extends NovaModule {
         if (mc.level == null || mc.player == null) return;
 
         PoseStack matrices = context.matrices();
-        Vec3 camera = context.worldState().cameraRenderState.pos;
 
         matrices.pushPose();
-        matrices.translate(-camera.x, -camera.y, -camera.z);
 
         BufferBuilder buffer = new BufferBuilder(
             ALLOCATOR,
@@ -130,7 +127,6 @@ public class StorageESPModule extends NovaModule {
             float y = pos.getY();
             float z = pos.getZ();
 
-            // Subtle yellow fill
             addCuboid(
                 buffer, matrix,
                 x, y, z,
@@ -138,7 +134,6 @@ public class StorageESPModule extends NovaModule {
                 1f, 0.85f, 0.05f, 0.18f
             );
 
-            // Bright yellow outline
             addOutline(buffer, matrix, x, y, z);
         }
 
@@ -162,7 +157,6 @@ public class StorageESPModule extends NovaModule {
         float g = 0.9f;
         float b = 0.05f;
 
-        // Four vertical edges
         addCuboid(buffer, matrix,
             x - t / 2, y, z - t / 2,
             x + t / 2, y + 1, z + t / 2,
@@ -183,7 +177,6 @@ public class StorageESPModule extends NovaModule {
             x + 1 + t / 2, y + 1, z + 1 + t / 2,
             r, g, b, 1f);
 
-        // Top edges
         addCuboid(buffer, matrix,
             x, y + 1 - t / 2, z - t / 2,
             x + 1, y + 1 + t / 2, z + t / 2,
@@ -204,7 +197,6 @@ public class StorageESPModule extends NovaModule {
             x + 1 + t / 2, y + 1 + t / 2, z + 1,
             r, g, b, 1f);
 
-        // Bottom edges
         addCuboid(buffer, matrix,
             x, y - t / 2, z - t / 2,
             x + 1, y + t / 2, z + t / 2,
@@ -233,42 +225,36 @@ public class StorageESPModule extends NovaModule {
         float maxX, float maxY, float maxZ,
         float r, float g, float b, float a
     ) {
-        // Front
         quad(buffer, matrix,
             minX, minY, maxZ,
             maxX, minY, maxZ,
             maxX, maxY, maxZ,
             minX, maxY, maxZ, r, g, b, a);
 
-        // Back
         quad(buffer, matrix,
             maxX, minY, minZ,
             minX, minY, minZ,
             minX, maxY, minZ,
             maxX, maxY, minZ, r, g, b, a);
 
-        // Left
         quad(buffer, matrix,
             minX, minY, minZ,
             minX, minY, maxZ,
             minX, maxY, maxZ,
             minX, maxY, minZ, r, g, b, a);
 
-        // Right
         quad(buffer, matrix,
             maxX, minY, maxZ,
             maxX, minY, minZ,
             maxX, maxY, minZ,
             maxX, maxY, maxZ, r, g, b, a);
 
-        // Top
         quad(buffer, matrix,
             minX, maxY, maxZ,
             maxX, maxY, maxZ,
             maxX, maxY, minZ,
             minX, maxY, minZ, r, g, b, a);
 
-        // Bottom
         quad(buffer, matrix,
             minX, minY, minZ,
             maxX, minY, minZ,
