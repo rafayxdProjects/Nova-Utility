@@ -12,216 +12,297 @@ import org.lwjgl.glfw.GLFW;
 
 public class NovaClickGuiScreen extends Screen {
 
-    private static final int PURPLE = 0xFF9B65FF;
-    private static final int PANEL = 0xF014141D;
-    private static final int CARD = 0xFF20202C;
-    private static final int MUTED = 0xFF9999AA;
-    private static final int WHITE = 0xFFFFFFFF;
-
-    private NovaModule.Category selectedCategory = NovaModule.Category.COMBAT;
+    private static final int PANEL = 0xEE191A1D;
+    private static final int COLUMN = 0xE91F2024;
+    private static final int MODULE = 0xFF17181B;
+    private static final int MODULE_HOVER = 0xFF292A2E;
+    private static final int BORDER = 0xFF38393D;
+    private static final int WHITE = 0xFFE8E8E8;
+    private static final int MUTED = 0xFF85868B;
+    private static final int GREEN = 0xFF55D68B;
+    private static final int RED = 0xFFE45C64;
 
     private int panelX;
     private int panelY;
 
-    private final int panelWidth = 520;
-    private final int panelHeight = 320;
+    private int panelWidth;
+    private int panelHeight;
+
+    private static final int HEADER_HEIGHT = 48;
+    private static final int COLUMN_GAP = 8;
+    private static final int MODULE_HEIGHT = 25;
+    private static final int MODULE_GAP = 5;
 
     private boolean dragging;
+    private boolean searching;
+
     private double dragOffsetX;
     private double dragOffsetY;
+
+    private String search = "";
 
     private int scrollOffset;
     private int maxScroll;
 
-    private String search = "";
-    private boolean searching;
-
     public NovaClickGuiScreen() {
-        super(Component.literal("Nova Hack"));
+        super(Component.literal("NovaH4CKK"));
     }
 
     @Override
     protected void init() {
+        panelWidth = Math.min(width - 20, 820);
+        panelHeight = Math.min(height - 20, 390);
+
         panelX = (width - panelWidth) / 2;
         panelY = (height - panelHeight) / 2;
     }
 
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        // Do not call renderBackground here.
-        // Minecraft handles the screen background blur itself.
+    private List<NovaModule> getModules(NovaModule.Category category) {
+        return NovaModules.getModulesByCategory(category)
+                .stream()
+                .filter(module -> module.getName()
+                        .toLowerCase()
+                        .contains(search.toLowerCase()))
+                .toList();
+    }
 
+    @Override
+    public void render(
+            GuiGraphics graphics,
+            int mouseX,
+            int mouseY,
+            float delta
+    ) {
         graphics.fill(0, 0, width, height, 0x66000000);
 
-        drawGlassPanel(graphics, panelX, panelY, panelWidth, panelHeight);
-
-        graphics.drawString(font, "NOVA HACK",
-                panelX + 18, panelY + 15, PURPLE, false);
-
-        graphics.drawString(font, "DONUT SMP CLIENT",
-                panelX + 18, panelY + 29, MUTED, false);
+        // Main window
+        graphics.fill(
+                panelX, panelY,
+                panelX + panelWidth,
+                panelY + panelHeight,
+                PANEL
+        );
 
         graphics.fill(
-                panelX + 350, panelY + 12,
-                panelX + 500, panelY + 34, CARD
+                panelX, panelY,
+                panelX + panelWidth,
+                panelY + 1,
+                BORDER
+        );
+
+        // Header
+        graphics.drawString(
+                font,
+                "NOVA H4CKK",
+                panelX + 16,
+                panelY + 10,
+                WHITE,
+                false
+        );
+
+        graphics.drawString(
+                font,
+                "DONUT SMP CLIENT",
+                panelX + 16,
+                panelY + 25,
+                MUTED,
+                false
+        );
+
+        // Search bar
+        int searchX = panelX + panelWidth - 165;
+
+        graphics.fill(
+                searchX,
+                panelY + 12,
+                searchX + 150,
+                panelY + 34,
+                MODULE
         );
 
         graphics.drawString(
                 font,
                 search.isEmpty() ? "Search modules..." : search,
-                panelX + 358,
+                searchX + 8,
                 panelY + 19,
                 search.isEmpty() ? MUTED : WHITE,
                 false
         );
 
-        int sidebarX = panelX + 12;
-        int sidebarY = panelY + 55;
+        // Categories
+        NovaModule.Category[] categories =
+                NovaModule.Category.values();
 
-        graphics.fill(
-                sidebarX, sidebarY,
-                sidebarX + 125, panelY + panelHeight - 12,
-                0xAA101018
+        int columnWidth =
+                (panelWidth - 28 - COLUMN_GAP * 4) / 5;
+
+        int columnY = panelY + HEADER_HEIGHT;
+        int columnBottom = panelY + panelHeight - 12;
+
+        int visibleHeight = columnBottom - columnY - 38;
+
+        int largestCount = 0;
+
+        for (NovaModule.Category category : categories) {
+            largestCount = Math.max(
+                    largestCount,
+                    getModules(category).size()
+            );
+        }
+
+        int contentHeight =
+                largestCount * (MODULE_HEIGHT + MODULE_GAP);
+
+        maxScroll = Math.max(0, contentHeight - visibleHeight);
+
+        scrollOffset = Math.max(
+                0,
+                Math.min(scrollOffset, maxScroll)
         );
 
-        int categoryY = sidebarY + 12;
+        for (int i = 0; i < categories.length; i++) {
 
-        for (NovaModule.Category category : NovaModule.Category.values()) {
-            boolean selected = category == selectedCategory;
+            NovaModule.Category category = categories[i];
 
-            if (selected) {
-                graphics.fill(
-                        sidebarX + 7, categoryY - 5,
-                        sidebarX + 118, categoryY + 16,
-                        0xFF34264B
-                );
+            int columnX =
+                    panelX + 12 + i * (columnWidth + COLUMN_GAP);
 
-                graphics.fill(
-                        sidebarX + 7, categoryY - 5,
-                        sidebarX + 10, categoryY + 16,
-                        PURPLE
-                );
-            }
+            // Column background
+            graphics.fill(
+                    columnX,
+                    columnY,
+                    columnX + columnWidth,
+                    columnBottom,
+                    COLUMN
+            );
+
+            // Column border
+            graphics.fill(
+                    columnX,
+                    columnY,
+                    columnX + columnWidth,
+                    columnY + 1,
+                    BORDER
+            );
+
+            // Category title
+            String categoryName = formatCategory(category);
+
+            int titleWidth = font.width(categoryName);
 
             graphics.drawString(
                     font,
-                    formatCategory(category),
-                    sidebarX + 17,
-                    categoryY,
-                    selected ? PURPLE : MUTED,
+                    categoryName,
+                    columnX + (columnWidth - titleWidth) / 2,
+                    columnY + 12,
+                    WHITE,
                     false
             );
 
-            categoryY += 32;
+            // Divider
+            graphics.fill(
+                    columnX + 7,
+                    columnY + 30,
+                    columnX + columnWidth - 7,
+                    columnY + 31,
+                    BORDER
+            );
+
+            List<NovaModule> modules = getModules(category);
+
+            graphics.enableScissor(
+                    columnX,
+                    columnY + 36,
+                    columnX + columnWidth,
+                    columnBottom - 4
+            );
+
+            int moduleY = columnY + 38 - scrollOffset;
+
+            for (NovaModule module : modules) {
+
+                boolean enabled = module.isEnabled();
+
+                boolean hovered =
+                        mouseX >= columnX + 6
+                        && mouseX <= columnX + columnWidth - 6
+                        && mouseY >= moduleY
+                        && mouseY <= moduleY + MODULE_HEIGHT;
+
+                // Module button
+                graphics.fill(
+                        columnX + 6,
+                        moduleY,
+                        columnX + columnWidth - 6,
+                        moduleY + MODULE_HEIGHT,
+                        hovered ? MODULE_HOVER : MODULE
+                );
+
+                // Module name
+                String name = module.getName();
+
+                graphics.drawString(
+                        font,
+                        name,
+                        columnX + 12,
+                        moduleY + 9,
+                        enabled ? WHITE : MUTED,
+                        false
+                );
+
+                // Status indicator
+                int dotX = columnX + columnWidth - 16;
+
+                graphics.fill(
+                        dotX,
+                        moduleY + 10,
+                        dotX + 5,
+                        moduleY + 15,
+                        enabled ? GREEN : RED
+                );
+
+                moduleY += MODULE_HEIGHT + MODULE_GAP;
+            }
+
+            graphics.disableScissor();
+
+            if (modules.isEmpty()) {
+                graphics.drawString(
+                        font,
+                        "No modules",
+                        columnX + 12,
+                        columnY + 43,
+                        MUTED,
+                        false
+                );
+            }
         }
 
-        int listX = panelX + 150;
-        int listY = panelY + 58;
-        int listWidth = 350;
-        int listBottom = panelY + panelHeight - 14;
-
-        graphics.fill(
-                listX, listY,
-                listX + listWidth, listBottom,
-                0x66101018
+        // Footer
+        graphics.drawString(
+                font,
+                "NOVA H4CKK",
+                panelX + 14,
+                panelY + panelHeight - 9,
+                MUTED,
+                false
         );
-
-        List<NovaModule> modules =
-                NovaModules.getModulesByCategory(selectedCategory)
-                        .stream()
-                        .filter(module -> module.getName()
-                                .toLowerCase()
-                                .contains(search.toLowerCase()))
-                        .toList();
-
-        int cardHeight = 48;
-        int spacing = 7;
-        int visibleHeight = listBottom - listY - 10;
-
-        int contentHeight = modules.size() * (cardHeight + spacing);
-        maxScroll = Math.max(0, contentHeight - visibleHeight);
-
-        scrollOffset = Math.max(0, Math.min(scrollOffset, maxScroll));
-
-        graphics.enableScissor(
-                listX, listY,
-                listX + listWidth, listBottom
-        );
-
-        int moduleY = listY + 8 - scrollOffset;
-
-        for (NovaModule module : modules) {
-            int cardY = moduleY;
-
-            graphics.fill(
-                    listX + 8, cardY,
-                    listX + listWidth - 8, cardY + cardHeight,
-                    CARD
-            );
-
-            graphics.drawString(
-                    font, module.getName(),
-                    listX + 18, cardY + 9, WHITE, false
-            );
-
-            graphics.drawString(
-                    font, module.getDescription(),
-                    listX + 18, cardY + 25, MUTED, false
-            );
-
-            int toggleColor = module.isEnabled() ? PURPLE : 0xFF555560;
-
-            graphics.fill(
-                    listX + listWidth - 48, cardY + 16,
-                    listX + listWidth - 18, cardY + 31,
-                    toggleColor
-            );
-
-            graphics.fill(
-                    module.isEnabled()
-                            ? listX + listWidth - 32
-                            : listX + listWidth - 46,
-                    cardY + 18,
-                    module.isEnabled()
-                            ? listX + listWidth - 20
-                            : listX + listWidth - 34,
-                    cardY + 29,
-                    WHITE
-            );
-
-            moduleY += cardHeight + spacing;
-        }
-
-        graphics.disableScissor();
-
-        if (modules.isEmpty()) {
-            graphics.drawString(
-                    font, "No modules found",
-                    listX + 18, listY + 18, MUTED, false
-            );
-        }
 
         super.render(graphics, mouseX, mouseY, delta);
     }
 
-    private void drawGlassPanel(
-            GuiGraphics graphics,
-            int x, int y, int width, int height
-    ) {
-        graphics.fill(x, y, x + width, y + height, PANEL);
-        graphics.fill(x, y, x + width, y + 2, 0xFF393344);
-        graphics.fill(x, y, x + 2, y + height, 0xFF393344);
-        graphics.fill(x + width - 2, y, x + width, y + height, 0xFF393344);
-        graphics.fill(x, y + height - 2, x + width, y + height, 0xFF393344);
-    }
-
     private String formatCategory(NovaModule.Category category) {
         String name = category.name().toLowerCase();
-        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+
+        return Character.toUpperCase(name.charAt(0))
+                + name.substring(1);
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    public boolean mouseClicked(
+            MouseButtonEvent event,
+            boolean doubleClick
+    ) {
         double mouseX = event.x();
         double mouseY = event.y();
 
@@ -229,62 +310,78 @@ public class NovaClickGuiScreen extends Screen {
             return super.mouseClicked(event, doubleClick);
         }
 
-        if (mouseX >= panelX && mouseX <= panelX + panelWidth
-                && mouseY >= panelY && mouseY <= panelY + 48) {
-            dragging = true;
-            dragOffsetX = mouseX - panelX;
-            dragOffsetY = mouseY - panelY;
-            return true;
-        }
+        int searchX = panelX + panelWidth - 165;
 
-        int sidebarX = panelX + 12;
-        int categoryY = panelY + 67;
+        // Search
+        if (mouseX >= searchX
+                && mouseX <= searchX + 150
+                && mouseY >= panelY + 12
+                && mouseY <= panelY + 34) {
 
-        for (NovaModule.Category category : NovaModule.Category.values()) {
-            if (mouseX >= sidebarX && mouseX <= sidebarX + 125
-                    && mouseY >= categoryY - 5 && mouseY <= categoryY + 16) {
-                selectedCategory = category;
-                scrollOffset = 0;
-                return true;
-            }
-
-            categoryY += 32;
-        }
-
-        int listX = panelX + 150;
-        int listY = panelY + 66;
-        int listBottom = panelY + panelHeight - 14;
-
-        if (mouseX >= listX && mouseX <= listX + 350
-                && mouseY >= listY && mouseY <= listBottom) {
-
-            List<NovaModule> modules =
-                    NovaModules.getModulesByCategory(selectedCategory)
-                            .stream()
-                            .filter(module -> module.getName()
-                                    .toLowerCase()
-                                    .contains(search.toLowerCase()))
-                            .toList();
-
-            int moduleY = listY + 8 - scrollOffset;
-
-            for (NovaModule module : modules) {
-                if (mouseY >= moduleY && mouseY <= moduleY + 48) {
-                    module.toggle();
-                    return true;
-                }
-
-                moduleY += 55;
-            }
-        }
-
-        if (mouseX >= panelX + 350 && mouseX <= panelX + 500
-                && mouseY >= panelY + 12 && mouseY <= panelY + 34) {
             searching = true;
             return true;
         }
 
+        // Drag window
+        if (mouseX >= panelX
+                && mouseX <= panelX + panelWidth
+                && mouseY >= panelY
+                && mouseY <= panelY + HEADER_HEIGHT) {
+
+            dragging = true;
+            searching = false;
+
+            dragOffsetX = mouseX - panelX;
+            dragOffsetY = mouseY - panelY;
+
+            return true;
+        }
+
+        // Module clicks
+        NovaModule.Category[] categories =
+                NovaModule.Category.values();
+
+        int columnWidth =
+                (panelWidth - 28 - COLUMN_GAP * 4) / 5;
+
+        int columnY = panelY + HEADER_HEIGHT;
+        int columnBottom = panelY + panelHeight - 12;
+
+        if (mouseY >= columnY + 36
+                && mouseY <= columnBottom - 4) {
+
+            for (int i = 0; i < categories.length; i++) {
+
+                NovaModule.Category category = categories[i];
+
+                int columnX =
+                        panelX + 12 + i * (columnWidth + COLUMN_GAP);
+
+                if (mouseX < columnX + 6
+                        || mouseX > columnX + columnWidth - 6) {
+                    continue;
+                }
+
+                List<NovaModule> modules = getModules(category);
+
+                int moduleY = columnY + 38 - scrollOffset;
+
+                for (NovaModule module : modules) {
+
+                    if (mouseY >= moduleY
+                            && mouseY <= moduleY + MODULE_HEIGHT) {
+
+                        module.toggle();
+                        return true;
+                    }
+
+                    moduleY += MODULE_HEIGHT + MODULE_GAP;
+                }
+            }
+        }
+
         searching = false;
+
         return super.mouseClicked(event, doubleClick);
     }
 
@@ -295,11 +392,19 @@ public class NovaClickGuiScreen extends Screen {
             double dragY
     ) {
         if (dragging) {
+
             panelX = (int) (event.x() - dragOffsetX);
             panelY = (int) (event.y() - dragOffsetY);
 
-            panelX = Math.max(0, Math.min(panelX, width - panelWidth));
-            panelY = Math.max(0, Math.min(panelY, height - panelHeight));
+            panelX = Math.max(
+                    0,
+                    Math.min(panelX, width - panelWidth)
+            );
+
+            panelY = Math.max(
+                    0,
+                    Math.min(panelY, height - panelHeight)
+            );
 
             return true;
         }
@@ -310,6 +415,7 @@ public class NovaClickGuiScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         dragging = false;
+
         return super.mouseReleased(event);
     }
 
@@ -320,25 +426,37 @@ public class NovaClickGuiScreen extends Screen {
             double horizontalAmount,
             double verticalAmount
     ) {
-        if (mouseX >= panelX + 150 && mouseX <= panelX + 500
-                && mouseY >= panelY + 58
-                && mouseY <= panelY + panelHeight - 14) {
+        if (mouseX >= panelX
+                && mouseX <= panelX + panelWidth
+                && mouseY >= panelY + HEADER_HEIGHT
+                && mouseY <= panelY + panelHeight - 12) {
 
             scrollOffset -= (int) (verticalAmount * 25);
-            scrollOffset = Math.max(0, Math.min(scrollOffset, maxScroll));
+
+            scrollOffset = Math.max(
+                    0,
+                    Math.min(scrollOffset, maxScroll)
+            );
+
             return true;
         }
 
         return super.mouseScrolled(
-                mouseX, mouseY, horizontalAmount, verticalAmount
+                mouseX,
+                mouseY,
+                horizontalAmount,
+                verticalAmount
         );
     }
 
     @Override
-    public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
+    public boolean charTyped(
+            net.minecraft.client.input.CharacterEvent event
+    ) {
         if (searching) {
             search += Character.toString(event.codepoint());
             scrollOffset = 0;
+
             return true;
         }
 
@@ -351,11 +469,13 @@ public class NovaClickGuiScreen extends Screen {
 
         if (key == GLFW.GLFW_KEY_ESCAPE
                 || key == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+
             onClose();
             return true;
         }
 
         if (searching && key == GLFW.GLFW_KEY_BACKSPACE) {
+
             if (!search.isEmpty()) {
                 search = search.substring(0, search.length() - 1);
                 scrollOffset = 0;
