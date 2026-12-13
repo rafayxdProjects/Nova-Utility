@@ -16,15 +16,13 @@ public class NovaClickGuiScreen extends Screen {
     private static final int COLUMN = 0xE91F2024;
     private static final int MODULE = 0xFF17181B;
     private static final int MODULE_HOVER = 0xFF292A2E;
+    private static final int MODULE_ENABLED = 0xFF45464B;
     private static final int BORDER = 0xFF38393D;
     private static final int WHITE = 0xFFE8E8E8;
     private static final int MUTED = 0xFF85868B;
-    private static final int GREEN = 0xFF55D68B;
-    private static final int RED = 0xFFE45C64;
 
     private int panelX;
     private int panelY;
-
     private int panelWidth;
     private int panelHeight;
 
@@ -75,7 +73,7 @@ public class NovaClickGuiScreen extends Screen {
     ) {
         graphics.fill(0, 0, width, height, 0x66000000);
 
-        // Main window
+        // Main panel
         graphics.fill(
                 panelX, panelY,
                 panelX + panelWidth,
@@ -176,7 +174,6 @@ public class NovaClickGuiScreen extends Screen {
                     COLUMN
             );
 
-            // Column border
             graphics.fill(
                     columnX,
                     columnY,
@@ -230,35 +227,32 @@ public class NovaClickGuiScreen extends Screen {
                         && mouseY <= moduleY + MODULE_HEIGHT;
 
                 // Module button
+                int buttonColor;
+
+                if (enabled) {
+                    buttonColor = MODULE_ENABLED;
+                } else if (hovered) {
+                    buttonColor = MODULE_HOVER;
+                } else {
+                    buttonColor = MODULE;
+                }
+
                 graphics.fill(
                         columnX + 6,
                         moduleY,
                         columnX + columnWidth - 6,
                         moduleY + MODULE_HEIGHT,
-                        hovered ? MODULE_HOVER : MODULE
+                        buttonColor
                 );
 
                 // Module name
-                String name = module.getName();
-
                 graphics.drawString(
                         font,
-                        name,
+                        module.getName(),
                         columnX + 12,
                         moduleY + 9,
                         enabled ? WHITE : MUTED,
                         false
-                );
-
-                // Status indicator
-                int dotX = columnX + columnWidth - 16;
-
-                graphics.fill(
-                        dotX,
-                        moduleY + 10,
-                        dotX + 5,
-                        moduleY + 15,
-                        enabled ? GREEN : RED
                 );
 
                 moduleY += MODULE_HEIGHT + MODULE_GAP;
@@ -415,7 +409,6 @@ public class NovaClickGuiScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         dragging = false;
-
         return super.mouseReleased(event);
     }
 
@@ -456,7 +449,6 @@ public class NovaClickGuiScreen extends Screen {
         if (searching) {
             search += Character.toString(event.codepoint());
             scrollOffset = 0;
-
             return true;
         }
 
