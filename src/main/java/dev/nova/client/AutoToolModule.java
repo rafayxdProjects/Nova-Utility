@@ -2,7 +2,6 @@
 package dev.nova.client;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
@@ -27,7 +26,7 @@ public class AutoToolModule extends NovaModule {
             var state = client.level.getBlockState(hit.getBlockPos());
             var inventory = client.player.getInventory();
 
-            int bestSlot = inventory.selected;
+            int bestSlot = inventory.getSelectedSlot();
             float bestSpeed = 1.0f;
 
             for (int i = 0; i < 9; i++) {
@@ -43,7 +42,7 @@ public class AutoToolModule extends NovaModule {
                 }
             }
 
-            inventory.selected = bestSlot;
+            inventory.setSelectedSlot(bestSlot);
         });
     }
 }
