@@ -13,6 +13,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import org.lwjgl.glfw.GLFW;
@@ -59,6 +60,8 @@ public class NovaUtilityClient implements ClientModInitializer {
             Identifier.fromNamespaceAndPath("nova-hack", "main_hud"),
             NovaUtilityClient::renderHud
         );
+
+        NovaCommandManager.register();
 
         System.out.println("[Nova Hack] Initialized.");
     }
