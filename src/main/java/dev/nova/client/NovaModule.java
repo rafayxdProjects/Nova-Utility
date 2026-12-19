@@ -1,9 +1,10 @@
+
 package dev.nova.client;
 
 public abstract class NovaModule {
 
     public enum Category {
-        COMBAT, MOVEMENT, RENDER, PLAYER, MISC
+        COMBAT, MOVEMENT, RENDER, PLAYER, MISC, WIDGETS
     }
 
     private final String name;
@@ -40,6 +41,7 @@ public abstract class NovaModule {
 
     public void setEnabled(boolean enabled) {
         if (this.enabled == enabled) return;
+
         this.enabled = enabled;
 
         if (enabled) onEnable();
