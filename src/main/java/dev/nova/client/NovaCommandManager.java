@@ -1,61 +1,55 @@
 
 package dev.nova.client;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
-
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 
 public final class NovaCommandManager {
 
     private static final String PREFIX = ".";
-    private static final CommandDispatcher<CommandSourceStack> DISPATCHER =
-        new CommandDispatcher<>();
-
-    private static boolean registered = false;
 
     private NovaCommandManager() {}
 
     public static void register() {
-        if (registered) return;
-        registered = true;
-
-        DISPATCHER.register(
-            Commands.literal("help")
-                .executes(context -> {
-                    info("Available commands:");
-                    info(".help");
-                    info(".toggle <module>");
-                    return 1;
-                })
-        );
-
-        DISPATCHER.register(
-            Commands.literal("toggle")
-                .then(Commands.argument("module", StringArgumentType.greedyString())
-                    .executes(context -> {
-                        String module = StringArgumentType.getString(context, "module");
-
-                        info("Toggle command received: " + module);
-                        return 1;
-                    })
-                )
-        );
-
         ClientSendMessageEvents.ALLOW_CHAT.register(message -> {
             if (!message.startsWith(PREFIX)) return true;
 
-            String command = message.substring(PREFIX.length()).trim();
+            String[] args = message.substring(1).trim().split("\\s+", 2);
 
-            if (command.isEmpty()) return false;
+            if (args[0].isEmpty()) return false;
 
-            try {
-                DISPATCHER.execute(command, Minecraft.getInstance().createCommandSourceStack());
-            } catch (Exception e) {
-                info("Unknown command or invalid arguments.");
+            switch (args[0].toLowerCase()) {
+                case "help" -> {
+                    info("Available commands:");
+                    info(".help");
+                    info(".toggle <module>");
+                }
+
+                case "toggle" -> {
+                    if (args.length < 2) {
+                        info("Usage: .toggle <module>");
+                        break;
+                    }
+
+                    String name = args[1].trim();
+
+                    NovaModule module = NovaModules.getModules()
+                        .stream()
+                        .filter(m -> m.getName().equalsIgnoreCase(name))
+                        .findFirst()
+                        .orElse(null);
+
+                    if (module == null) {
+                        info("Module not found: " + name);
+                    } else {
+                        module.toggle();
+                        info(module.getName() + ": " +
+                            (module.isEnabled() ? "ON" : "OFF"));
+                    }
+                }
+
+                default -> info("Unknown command. Use .help");
             }
 
             return false;
@@ -67,9 +61,7 @@ public final class NovaCommandManager {
 
         if (mc.player != null) {
             mc.player.displayClientMessage(
-                net.minecraft.network.chat.Component.literal(
-                    "§8[§bNHACK§8] §7" + message
-                ),
+                Component.literal("§8[§bNHACK§8] §7" + message),
                 false
             );
         }
