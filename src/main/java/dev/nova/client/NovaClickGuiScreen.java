@@ -21,15 +21,13 @@ public class NovaClickGuiScreen extends Screen {
     private static final int WHITE = 0xFFE8E8E8;
     private static final int MUTED = 0xFF85868B;
 
-    private int panelX;
-    private int panelY;
-    private int panelWidth;
-    private int panelHeight;
-
     private static final int HEADER_HEIGHT = 48;
     private static final int COLUMN_GAP = 8;
     private static final int MODULE_HEIGHT = 25;
     private static final int MODULE_GAP = 5;
+
+    private int panelX, panelY;
+    private int panelWidth, panelHeight;
 
     private boolean dragging;
     private boolean searching;
@@ -73,7 +71,6 @@ public class NovaClickGuiScreen extends Screen {
     ) {
         graphics.fill(0, 0, width, height, 0x66000000);
 
-        // Main panel
         graphics.fill(
                 panelX, panelY,
                 panelX + panelWidth,
@@ -90,31 +87,23 @@ public class NovaClickGuiScreen extends Screen {
 
         // Header
         graphics.drawString(
-                font,
-                "NOVA H4CKK",
-                panelX + 16,
-                panelY + 10,
-                WHITE,
-                false
+                font, "NOVA H4CKK",
+                panelX + 16, panelY + 10,
+                WHITE, false
         );
 
         graphics.drawString(
-                font,
-                "DONUT SMP CLIENT",
-                panelX + 16,
-                panelY + 25,
-                MUTED,
-                false
+                font, "DONUT SMP CLIENT",
+                panelX + 16, panelY + 25,
+                MUTED, false
         );
 
-        // Search bar
+        // Search
         int searchX = panelX + panelWidth - 165;
 
         graphics.fill(
-                searchX,
-                panelY + 12,
-                searchX + 150,
-                panelY + 34,
+                searchX, panelY + 12,
+                searchX + 150, panelY + 34,
                 MODULE
         );
 
@@ -127,12 +116,12 @@ public class NovaClickGuiScreen extends Screen {
                 false
         );
 
-        // Categories
         NovaModule.Category[] categories =
                 NovaModule.Category.values();
 
         int columnWidth =
-                (panelWidth - 28 - COLUMN_GAP * 4) / 5;
+                (panelWidth - 24 - COLUMN_GAP * (categories.length - 1))
+                        / categories.length;
 
         int columnY = panelY + HEADER_HEIGHT;
         int columnBottom = panelY + panelHeight - 12;
@@ -165,38 +154,49 @@ public class NovaClickGuiScreen extends Screen {
             int columnX =
                     panelX + 12 + i * (columnWidth + COLUMN_GAP);
 
-            // Column background
             graphics.fill(
-                    columnX,
-                    columnY,
-                    columnX + columnWidth,
-                    columnBottom,
+                    columnX, columnY,
+                    columnX + columnWidth, columnBottom,
                     COLUMN
             );
 
             graphics.fill(
-                    columnX,
-                    columnY,
-                    columnX + columnWidth,
-                    columnY + 1,
+                    columnX, columnY,
+                    columnX + columnWidth, columnY + 1,
                     BORDER
             );
 
             // Category title
             String categoryName = formatCategory(category);
 
-            int titleWidth = font.width(categoryName);
+            if (category == NovaModule.Category.WIDGETS) {
+                drawCatIcon(
+                        graphics,
+                        columnX + 7,
+                        columnY + 10
+                );
 
-            graphics.drawString(
-                    font,
-                    categoryName,
-                    columnX + (columnWidth - titleWidth) / 2,
-                    columnY + 12,
-                    WHITE,
-                    false
-            );
+                graphics.drawString(
+                        font,
+                        categoryName,
+                        columnX + 24,
+                        columnY + 12,
+                        WHITE,
+                        false
+                );
+            } else {
+                int titleWidth = font.width(categoryName);
 
-            // Divider
+                graphics.drawString(
+                        font,
+                        categoryName,
+                        columnX + (columnWidth - titleWidth) / 2,
+                        columnY + 12,
+                        WHITE,
+                        false
+                );
+            }
+
             graphics.fill(
                     columnX + 7,
                     columnY + 30,
@@ -226,16 +226,9 @@ public class NovaClickGuiScreen extends Screen {
                         && mouseY >= moduleY
                         && mouseY <= moduleY + MODULE_HEIGHT;
 
-                // Module button
-                int buttonColor;
-
-                if (enabled) {
-                    buttonColor = MODULE_ENABLED;
-                } else if (hovered) {
-                    buttonColor = MODULE_HOVER;
-                } else {
-                    buttonColor = MODULE;
-                }
+                int buttonColor = enabled
+                        ? MODULE_ENABLED
+                        : hovered ? MODULE_HOVER : MODULE;
 
                 graphics.fill(
                         columnX + 6,
@@ -245,7 +238,6 @@ public class NovaClickGuiScreen extends Screen {
                         buttonColor
                 );
 
-                // Module name
                 graphics.drawString(
                         font,
                         module.getName(),
@@ -272,7 +264,6 @@ public class NovaClickGuiScreen extends Screen {
             }
         }
 
-        // Footer
         graphics.drawString(
                 font,
                 "NOVA H4CKK",
@@ -283,6 +274,26 @@ public class NovaClickGuiScreen extends Screen {
         );
 
         super.render(graphics, mouseX, mouseY, delta);
+    }
+
+    private void drawCatIcon(
+            GuiGraphics graphics,
+            int x,
+            int y
+    ) {
+        // Ears
+        graphics.fill(x + 1, y + 2, x + 5, y + 6, WHITE);
+        graphics.fill(x + 8, y + 2, x + 12, y + 6, WHITE);
+
+        // Head
+        graphics.fill(x, y + 5, x + 13, y + 13, WHITE);
+
+        // Eyes
+        graphics.fill(x + 3, y + 8, x + 5, y + 10, MUTED);
+        graphics.fill(x + 8, y + 8, x + 10, y + 10, MUTED);
+
+        // Mouth
+        graphics.fill(x + 6, y + 11, x + 7, y + 12, MUTED);
     }
 
     private String formatCategory(NovaModule.Category category) {
@@ -306,7 +317,6 @@ public class NovaClickGuiScreen extends Screen {
 
         int searchX = panelX + panelWidth - 165;
 
-        // Search
         if (mouseX >= searchX
                 && mouseX <= searchX + 150
                 && mouseY >= panelY + 12
@@ -316,7 +326,6 @@ public class NovaClickGuiScreen extends Screen {
             return true;
         }
 
-        // Drag window
         if (mouseX >= panelX
                 && mouseX <= panelX + panelWidth
                 && mouseY >= panelY
@@ -331,12 +340,12 @@ public class NovaClickGuiScreen extends Screen {
             return true;
         }
 
-        // Module clicks
         NovaModule.Category[] categories =
                 NovaModule.Category.values();
 
         int columnWidth =
-                (panelWidth - 28 - COLUMN_GAP * 4) / 5;
+                (panelWidth - 24 - COLUMN_GAP * (categories.length - 1))
+                        / categories.length;
 
         int columnY = panelY + HEADER_HEIGHT;
         int columnBottom = panelY + panelHeight - 12;
