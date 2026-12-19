@@ -27,14 +27,20 @@ public final class NovaModules {
         add("Toggle Sneak", "Toggles sneak", NovaModule.Category.MOVEMENT);
 
         // COMBAT
-        add("Totem Counter", "Displays totem count", NovaModule.Category.COMBAT);
-        add("Armor HUD", "Displays armor status", NovaModule.Category.COMBAT);
         MODULES.add(new HitSoundsModule());
         MODULES.add(new AttackCounterModule());
 
         // PLAYER
-        add("Coordinates", "Displays coordinates", NovaModule.Category.PLAYER);
-        add("FPS Counter", "Displays FPS", NovaModule.Category.PLAYER);
+        add("Player Info", "Displays player information", NovaModule.Category.PLAYER);
+
+        // MISC
+        // Add miscellaneous modules here.
+
+        // WIDGETS
+        add("Totem Counter", "Displays totem count", NovaModule.Category.WIDGETS);
+        add("Armor HUD", "Displays armor status", NovaModule.Category.WIDGETS);
+        add("Coordinates", "Displays coordinates", NovaModule.Category.WIDGETS);
+        add("FPS Counter", "Displays FPS", NovaModule.Category.WIDGETS);
     }
 
     private NovaModules() {}
