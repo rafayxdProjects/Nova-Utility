@@ -2,7 +2,6 @@
 package dev.nova.client;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -38,19 +37,14 @@ public class OreFinderModule extends NovaModule {
     }
 
     public OreFinderModule() {
-        super(
-            "Ore Finder",
-            "Notifies you when ores are nearby",
-            Category.RENDER
-        );
+        super("Ore Finder", "Notifies you when ores are nearby",
+            Category.RENDER);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (!isActive() || client.player == null || client.level == null) {
+            if (!isEnabled() || client.player == null || client.level == null)
                 return;
-            }
 
             long now = System.currentTimeMillis();
-
             if (now - lastAlert < ALERT_DELAY) return;
 
             BlockPos playerPos = client.player.blockPosition();
@@ -60,7 +54,6 @@ public class OreFinderModule extends NovaModule {
                 playerPos.offset(RADIUS, RADIUS, RADIUS)
             )) {
                 Block block = client.level.getBlockState(pos).getBlock();
-
                 String oreName = ORES.get(block);
 
                 if (oreName == null) continue;
@@ -77,8 +70,7 @@ public class OreFinderModule extends NovaModule {
                     net.minecraft.network.chat.Component.literal(
                         "§8[§bNHACK§8] §f" + oreName +
                         " §7nearby! §8(" +
-                        String.format("%.1f", distance) +
-                        " blocks)"
+                        String.format("%.1f", distance) + " blocks)"
                     ),
                     false
                 );
