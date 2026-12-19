@@ -30,11 +30,8 @@ public class XRayModule extends NovaModule {
     );
 
     public XRayModule() {
-        super(
-            "X-Ray",
-            "Highlights selected ore blocks",
-            Category.RENDER
-        );
+        super("X-Ray", "Highlights selected ore blocks",
+            Category.RENDER);
     }
 
     public static boolean shouldRender(Block block) {
@@ -42,18 +39,16 @@ public class XRayModule extends NovaModule {
     }
 
     @Override
-    public void onActivate() {
+    protected void onEnable() {
         Minecraft mc = Minecraft.getInstance();
-
         if (mc.levelRenderer != null) {
             mc.levelRenderer.allChanged();
         }
     }
 
     @Override
-    public void onDeactivate() {
+    protected void onDisable() {
         Minecraft mc = Minecraft.getInstance();
-
         if (mc.levelRenderer != null) {
             mc.levelRenderer.allChanged();
         }
