@@ -1,4 +1,3 @@
-
 package dev.nova.client;
 
 public abstract class NovaModule {
